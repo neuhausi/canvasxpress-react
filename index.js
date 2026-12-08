@@ -1,5 +1,15 @@
 var React = require('react');
-var CanvasXpress = require('canvasxpress');
+//`require('canvasxpress')` is {init,cxplot,aes} under the CommonJS build, but a
+//bundler (Vite/webpack/esbuild) picks the ESM entry, where the import resolves
+//to the bare constructor (or {default: constructor}). Resolve the real
+//constructor from whichever shape we got, so `new CanvasXpress(...)` works in
+//every environment — `new CanvasXpress.init(...)` only worked for the CJS shape
+//and produced an instance with no .updateData once bundled as ESM.
+var CanvasXpressModule = require('canvasxpress');
+var CanvasXpress =
+  (CanvasXpressModule && CanvasXpressModule.init)    ? CanvasXpressModule.init :
+  (CanvasXpressModule && CanvasXpressModule.default) ? CanvasXpressModule.default :
+  CanvasXpressModule;
 require('canvasxpress/src/canvasXpress.css');
 
 //Hooks-based wrapper (requires React >= 16.8). The previous release shipped a
@@ -29,7 +39,7 @@ var CanvasXpressReact = React.forwardRef(function CanvasXpressReact(props, ref) 
   //Mount / unmount. Empty dependency list: build the graph once, tear it down on
   //unmount. Data/config/event updates are handled by the effect below.
   React.useEffect(function () {
-    graphRef.current = new CanvasXpress.init(
+    graphRef.current = new CanvasXpress(
       canvasRef.current,
       props.data   ? props.data   : false,
       props.config ? props.config : false,
