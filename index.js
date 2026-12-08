@@ -1,6 +1,6 @@
 var React = require('react');
 var CanvasXpress = require('canvasxpress');
-require('canvasxpress/src/canvasXpress.css');
+require('canvasxpress/style');
 
 //Hooks-based wrapper (requires React >= 16.8). The previous release shipped a
 //class component; the public surface is unchanged: the same props are accepted,
